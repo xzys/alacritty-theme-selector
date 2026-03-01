@@ -1,17 +1,31 @@
 #!/bin/sh
 # switch from light to dark mode or vice versa
+set -eu
+
+SCRIPT_PATH="$(realpath "$0")"
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+PROCESS_TEMPLATES_SCRIPT="${SCRIPT_DIR}/process-templates"
+TARGET_DIR="${ALACRITTY_CONFIG_DIR:-$HOME/.config/alacritty}"
+
+if [ ! -x "$PROCESS_TEMPLATES_SCRIPT" ]; then
+  echo "error: process-templates not found or not executable: $PROCESS_TEMPLATES_SCRIPT" >&2
+  exit 1
+fi
+
 (
-  cd ~/.config/alacritty/ || exit 1
-  cp -f alacritty.toml alacritty.toml.bkp
+  cd "$TARGET_DIR" || exit 1
 
   current_target="$(readlink alacritty.toml 2>/dev/null || true)"
   current_base="$(basename "$current_target")"
 
   if [ "$current_base" = "alacritty.dark.toml" ]; then
     ln -sfn alacritty.light.toml alacritty.toml
+    new_mode="light"
   else
     ln -sfn alacritty.dark.toml alacritty.toml
+    new_mode="dark"
   fi
 
-  make build
+  "$PROCESS_TEMPLATES_SCRIPT" >/dev/null
+  echo "switched to ${new_mode} mode"
 )

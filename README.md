@@ -5,7 +5,7 @@ Alacritty Base16 theme selector project.
 - Interactive picker: `fzf`
 - Theme source: `ext/base16-alacritty/colors` (git submodule)
 - Applies theme includes to templates in `~/.config/alacritty`
-- Runs `make build` in your Alacritty config directory after apply
+- Runs `process-templates` in your Alacritty config directory after apply
 
 ## Install
 
