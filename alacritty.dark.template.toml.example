@@ -1,0 +1,3 @@
+# Example dark template for alacritty-theme-selector.
+# The install target replaces __BASE16_DIR__ with this repo's base16 colors path.
+{{ include __BASE16_DIR__/base16-default-dark.toml }}
