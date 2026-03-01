@@ -21,4 +21,6 @@ install:
 			echo "kept existing $$dst"; \
 		fi; \
 	done
+	ln -sf "$(CURDIR)/alacritty-switch" "$(BIN_DIR)/alacritty-switch"
+	@echo "linked alacritty-switch -> $(BIN_DIR)/alacritty-switch"
 	@echo "install complete — make sure $(BIN_DIR) is in your PATH"

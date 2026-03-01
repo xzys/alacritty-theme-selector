@@ -15,6 +15,7 @@ make install
 
 This installs:
 - `~/.local/bin/alacritty-theme-selector` (symlink)
+- `~/.local/bin/alacritty-switch` (symlink)
 - `~/.config/alacritty/alacritty.dark.template.toml` (if missing)
 - `~/.config/alacritty/alacritty.light.template.toml` (if missing)
 

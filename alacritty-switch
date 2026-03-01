@@ -1,0 +1,17 @@
+#!/bin/sh
+# switch from light to dark mode or vice versa
+(
+  cd ~/.config/alacritty/ || exit 1
+  cp -f alacritty.toml alacritty.toml.bkp
+
+  current_target="$(readlink alacritty.toml 2>/dev/null || true)"
+  current_base="$(basename "$current_target")"
+
+  if [ "$current_base" = "alacritty.dark.toml" ]; then
+    ln -sfn alacritty.light.toml alacritty.toml
+  else
+    ln -sfn alacritty.dark.toml alacritty.toml
+  fi
+
+  make build
+)
