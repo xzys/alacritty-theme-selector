@@ -34,7 +34,9 @@ case "$(basename "${active_link}")" in
 esac
 
 TMP_THEME_FILE="$(mktemp)"
-trap 'rm -f "${TMP_THEME_FILE}"' EXIT
+ORIGINAL_TEMPLATE="$(mktemp)"
+cp "${ACTIVE_TEMPLATE}" "${ORIGINAL_TEMPLATE}"
+trap 'rm -f "${TMP_THEME_FILE}" "${ORIGINAL_TEMPLATE}"' EXIT
 
 find "${BASE16_DIR}" -maxdepth 1 -type f -name 'base16-*.toml' -print \
   | sed 's#^.*/##' \
@@ -117,19 +119,27 @@ PY
 (cd \"\$target_dir\" && make build >/dev/null)
 printf \"applied: %s\\n\" \"\$theme_file\"
 ' _ {} \"$ACTIVE_TEMPLATE\" \"$TARGET_DIR\" \"$BASE16_DIR\""
+set +e
 selected="$(fzf < "${TMP_THEME_FILE}" \
   --prompt='alacritty theme> ' \
   --height=70% \
   --layout=reverse \
   --preview-window=down:3:wrap \
   --preview="${preview_cmd}")"
+fzf_status=$?
+set -e
 
 selected="${selected%%$'\n'*}"
 
-if [ -n "${selected}" ]; then
-  if [ ! -f "${BASE16_DIR}/${selected}" ]; then
-    echo "error: invalid theme selection: ${selected}" >&2
-    exit 1
-  fi
-  apply_theme "${selected}"
+if [ "${fzf_status}" -ne 0 ] || [ -z "${selected}" ]; then
+  cp "${ORIGINAL_TEMPLATE}" "${ACTIVE_TEMPLATE}"
+  (cd "${TARGET_DIR}" && make build >/dev/null)
+  echo "cancelled: reverted to previous theme"
+  exit 0
 fi
+
+if [ ! -f "${BASE16_DIR}/${selected}" ]; then
+  echo "error: invalid theme selection: ${selected}" >&2
+  exit 1
+fi
+apply_theme "${selected}"
